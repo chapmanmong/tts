@@ -19,10 +19,8 @@ const newBtn = document.getElementById('newBtn');
 let selectedFile = null;
 let pollingId = null;
 
-const API = 'http://localhost:8000';
-
 // Load voices
-fetch(`${API}/v1/voices`)
+fetch(`/v1/voices`)
   .then(r => r.json())
   .then(data => {
     voiceSelect.innerHTML = '<option value="">Select a voice…</option>';
@@ -107,9 +105,9 @@ generateBtn.addEventListener('click', async () => {
     const formData = new FormData();
     formData.append('voice', voiceSelect.value);
     formData.append('file', selectedFile);
-    res = await fetch(`${API}/v1/tts`, { method: 'POST', body: formData });
+    res = await fetch(`/v1/tts`, { method: 'POST', body: formData });
   } else {
-    res = await fetch(`${API}/v1/tts`, {
+    res = await fetch(`/v1/tts`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text: textInput.value.trim(), voice: voiceSelect.value }),
@@ -130,7 +128,7 @@ generateBtn.addEventListener('click', async () => {
 function pollStatus(taskId) {
   pollingId = setInterval(async () => {
     try {
-      const res = await fetch(`${API}/v1/tts/status/${taskId}`);
+      const res = await fetch(`/v1/tts/status/${taskId}`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || 'Status failed');
 
@@ -165,7 +163,7 @@ function showDone(taskId) {
   resultCard.classList.add('show', 'success');
   resultIcon.textContent = '✅';
   resultText.textContent = 'Speech generated successfully!';
-  downloadBtn.href = `${API}/v1/tts/file/${taskId}`;
+  downloadBtn.href = `/v1/tts/file/${taskId}`;
   downloadBtn.download = 'speech.mp3';
   downloadBtn.style.display = 'inline-block';
 }
