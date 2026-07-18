@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local TTS</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+  <h1>📖 Local TTS <span>edge-tts</span></h1>
+  <p class="subtitle">Upload a document or paste text to generate speech</p>
+
+  <div class="card">
+    <div class="card-title">Source</div>
+
+    <div class="drop-zone" id="dropZone">
+      <div class="drop-zone-icon">📄</div>
+      <div class="drop-zone-text">Drag & drop a file, or <strong>browse</strong></div>
+      <div class="drop-zone-hint">Supports PDF, DOCX, TXT</div>
+      <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.doc">
+      <div class="file-info" id="fileInfo">
+        <span>📎</span>
+        <span class="name" id="fileName"></span>
+        <span class="size" id="fileSize"></span>
+        <span class="remove" id="removeFile">✕</span>
+      </div>
+    </div>
+
+    <div class="or-divider">or paste text</div>
+
+    <textarea id="textInput" placeholder="Paste your text here…"></textarea>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Voice</div>
+    <select id="voiceSelect">
+      <option value="">Loading voices…</option>
+    </select>
+  </div>
+
+  <button class="btn btn-primary" id="generateBtn" disabled>Generate Speech</button>
+
+  <div class="card progress-card" id="progressCard">
+    <div class="card-title">Progress</div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-status" id="progressStatus">Starting…</div>
+  </div>
+
+  <div class="card result-card" id="resultCard">
+    <div class="result-icon" id="resultIcon">✅</div>
+    <div class="result-text" id="resultText"></div>
+    <a class="download-btn" id="downloadBtn" style="display:none">⬇ Download MP3</a>
+    <button class="btn btn-secondary" id="newBtn" style="margin-top:0.75rem">Generate Another</button>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
