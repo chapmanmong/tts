@@ -175,8 +175,8 @@ async def process_tts(task_id: str, text: str, voice: str, cache_file: Path):
             tasks_list = [asyncio.create_task(synthesize_one(i)) for i in range(total_chunks)]
             done = 0
             next_log = 5
-            for coro in as_completed(tasks_list):
-                await coro
+            for task in as_completed(tasks_list):
+                await task
                 done += 1
                 pct = 10 + int(85 * done / total_chunks)
                 tasks[task_id].update({"progress": pct, "chunk": done, "total_chunks": total_chunks})
