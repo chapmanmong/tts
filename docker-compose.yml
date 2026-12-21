@@ -1,0 +1,16 @@
+services:
+  tts:
+    build: .
+    image: tts-image
+    container_name: tts-docker
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      ANALYTICS_URL: ${ANALYTICS_URL:-}
+      ANALYTICS_WEBSITE_ID: ${ANALYTICS_WEBSITE_ID:-}
+      CHUNK_SIZE: ${CHUNK_SIZE:-500}
+      MAX_CONCURRENT: ${MAX_CONCURRENT:-5}
+    volumes:
+      - ./cache:/app/cache
+    restart: unless-stopped
