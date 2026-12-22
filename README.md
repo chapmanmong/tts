@@ -2,6 +2,8 @@
 
 A small self-hosted text-to-speech web app. Paste text or upload a document, pick a voice, and get an MP3. Built with FastAPI and [edge-tts](https://github.com/rany2/edge-tts), packaged as a single container.
 
+![Local TTS web UI](docs/screenshot.png)
+
 ## Features
 
 - Web UI with drag-and-drop file upload (PDF, DOCX, TXT, DOC) and paste-text input
