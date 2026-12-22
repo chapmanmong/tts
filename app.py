@@ -1,7 +1,7 @@
-import asyncio, subprocess, tempfile, hashlib
+import asyncio, subprocess, tempfile, hashlib, os, html
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import Response, FileResponse
+from fastapi.responses import Response, FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 import fitz
@@ -11,9 +11,13 @@ import uuid
 
 app = FastAPI(title="Local TTS API")
 
+CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()]
+ANALYTICS_URL = os.getenv("ANALYTICS_URL", "").rstrip("/")
+ANALYTICS_WEBSITE_ID = os.getenv("ANALYTICS_WEBSITE_ID", "")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=CORS_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -23,9 +27,18 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.get("/")
 async def index():
-    return FileResponse("static/index.html")
+    page = (Path("static") / "index.html").read_text(encoding="utf-8")
+    if ANALYTICS_URL and ANALYTICS_WEBSITE_ID:
+        url = html.escape(ANALYTICS_URL, quote=True)
+        site_id = html.escape(ANALYTICS_WEBSITE_ID, quote=True)
+        tags = (
+            f'<script defer src="{url}/script.js" data-website-id="{site_id}"></script>\n'
+            f'<script defer src="{url}/recorder.js" data-website-id="{site_id}"></script>\n'
+        )
+        page = page.replace("</head>", tags + "</head>", 1)
+    return HTMLResponse(page)
 
-CACHE_DIR = Path("cache")
+CACHE_DIR = Path(os.getenv("CACHE_DIR", "cache"))
 CACHE_DIR.mkdir(exist_ok=True)
 
 # In-memory task tracking with id and status.
@@ -145,8 +158,8 @@ def get_tts_file(task_id: str):
     )
 
 
-CHUNK_SIZE = 500     # words per chunk
-MAX_CONCURRENT = 5   # max parallel requests to Edge TTS
+CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "500"))        # words per chunk
+MAX_CONCURRENT = int(os.getenv("MAX_CONCURRENT", "5"))  # max parallel requests to Edge TTS
 
 
 async def process_tts(task_id: str, text: str, voice: str, cache_file: Path):
