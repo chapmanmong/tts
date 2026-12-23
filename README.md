@@ -74,6 +74,10 @@ curl -s -X POST http://localhost:8000/v1/tts \
 - Tasks and progress are tracked in memory and reset on restart. Cached audio persists in `CACHE_DIR` and is never pruned.
 - Upload size is not capped by the app; enforce a limit at your reverse proxy.
 
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, tests, and pull request expectations, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community guidelines. Report security issues privately as described in [SECURITY.md](SECURITY.md).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
