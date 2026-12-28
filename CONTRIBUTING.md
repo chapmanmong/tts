@@ -99,7 +99,3 @@ A maintainer will review as time permits. Address review comments with follow-up
 ## Reporting bugs and requesting features
 
 Use the issue templates when opening a new issue. Include steps to reproduce, expected vs. actual behavior, and your environment for bugs.
-
-## Security issues
-
-Do not report vulnerabilities in a public issue. Follow [SECURITY.md](SECURITY.md) to report them privately.

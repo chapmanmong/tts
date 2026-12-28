@@ -76,7 +76,7 @@ curl -s -X POST http://localhost:8000/v1/tts \
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, tests, and pull request expectations. Report security issues privately as described in [SECURITY.md](SECURITY.md).
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, tests, and pull request expectations.
 
 ## License
 
