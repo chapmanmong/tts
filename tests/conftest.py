@@ -8,8 +8,10 @@ def app_module(tmp_path, monkeypatch):
 
     monkeypatch.setattr(app_module, "CACHE_DIR", tmp_path)
     app_module.tasks.clear()
+    app_module.rate_limiter._entries.clear()
     yield app_module
     app_module.tasks.clear()
+    app_module.rate_limiter._entries.clear()
 
 
 @pytest.fixture

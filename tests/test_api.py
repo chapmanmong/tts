@@ -223,3 +223,89 @@ def test_analytics_injected_when_configured(client, app_module, monkeypatch):
     assert response.status_code == 200
     assert 'src="https://umami.example.com/script.js"' in response.text
     assert 'data-website-id="site-123"' in response.text
+
+
+def test_oversized_request_body_returns_413(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "MAX_UPLOAD_MB", 1)
+    response = client.post("/v1/tts", json={"text": "x" * (1024 * 1024)})
+    assert response.status_code == 413
+    assert "limit" in response.json()["detail"].lower()
+
+
+def test_rate_limit_returns_429_with_retry_after(client, app_module, monkeypatch):
+    calls = []
+    _fake_process_capture(monkeypatch, app_module, calls)
+    monkeypatch.setattr(app_module, "RATE_LIMIT_PER_MINUTE", 2)
+
+    for _ in range(2):
+        response = client.post("/v1/tts", json={"text": "hello"})
+        assert response.status_code == 200
+
+    response = client.post("/v1/tts", json={"text": "hello again"})
+    assert response.status_code == 429
+    assert int(response.headers["retry-after"]) >= 1
+    assert "rate limit" in response.json()["detail"].lower()
+
+
+def test_rate_limit_disabled_by_default(client, app_module, monkeypatch):
+    calls = []
+    _fake_process_capture(monkeypatch, app_module, calls)
+    monkeypatch.setattr(app_module, "RATE_LIMIT_PER_MINUTE", 0)
+
+    for i in range(5):
+        response = client.post("/v1/tts", json={"text": f"hello {i}"})
+        assert response.status_code == 200
+
+
+def test_rate_limit_uses_proxy_headers_when_trusted(client, app_module, monkeypatch):
+    calls = []
+    _fake_process_capture(monkeypatch, app_module, calls)
+    monkeypatch.setattr(app_module, "RATE_LIMIT_PER_MINUTE", 1)
+    monkeypatch.setattr(app_module, "TRUST_PROXY_HEADERS", True)
+
+    first = client.post(
+        "/v1/tts", json={"text": "hello"}, headers={"CF-Connecting-IP": "203.0.113.1"}
+    )
+    second = client.post(
+        "/v1/tts", json={"text": "hello"}, headers={"CF-Connecting-IP": "203.0.113.2"}
+    )
+    assert first.status_code == 200
+    assert second.status_code == 200
+
+    blocked = client.post(
+        "/v1/tts", json={"text": "hello"}, headers={"CF-Connecting-IP": "203.0.113.1"}
+    )
+    assert blocked.status_code == 429
+
+
+def test_api_token_required_when_configured(client, app_module, monkeypatch):
+    calls = []
+    _fake_process_capture(monkeypatch, app_module, calls)
+    monkeypatch.setattr(app_module, "API_TOKEN", "secret-token")
+
+    assert client.post("/v1/tts", json={"text": "hello"}).status_code == 401
+    assert client.get("/v1/voices").status_code == 401
+    assert client.get("/v1/tts/status/missing").status_code == 401
+
+    bearer = client.post(
+        "/v1/tts",
+        json={"text": "hello"},
+        headers={"Authorization": "Bearer secret-token"},
+    )
+    assert bearer.status_code == 200
+
+    api_key = client.post(
+        "/v1/tts",
+        json={"text": "hello"},
+        headers={"X-API-Key": "secret-token"},
+    )
+    assert api_key.status_code == 200
+
+    wrong = client.post(
+        "/v1/tts",
+        json={"text": "hello"},
+        headers={"Authorization": "Bearer wrong-token"},
+    )
+    assert wrong.status_code == 401
+
+    assert client.get("/").status_code == 200

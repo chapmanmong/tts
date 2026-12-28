@@ -11,6 +11,10 @@ services:
       ANALYTICS_WEBSITE_ID: ${ANALYTICS_WEBSITE_ID:-}
       CHUNK_SIZE: ${CHUNK_SIZE:-500}
       MAX_CONCURRENT: ${MAX_CONCURRENT:-5}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-0}
+      API_TOKEN: ${API_TOKEN:-}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
     volumes:
       - ./cache:/app/cache
     restart: unless-stopped
