@@ -52,6 +52,10 @@ All settings are environment variables. Copy `.env.example` to `.env` and adjust
 - `CACHE_DIR` (default `cache`): directory for generated MP3s
 - `CHUNK_SIZE` (default `500`): words per synthesis chunk
 - `MAX_CONCURRENT` (default `5`): max parallel Edge TTS requests
+- `MAX_UPLOAD_MB` (default `50`): max request body size; larger requests get HTTP 413
+- `RATE_LIMIT_PER_MINUTE` (default `0`, disabled): per-IP limit on synthesis requests, returning HTTP 429 with `Retry-After`
+- `API_TOKEN` (default unset): when set, `/v1/*` endpoints require `Authorization: Bearer <token>` or `X-API-Key: <token>`
+- `TRUST_PROXY_HEADERS` (default `false`): read the client IP from `CF-Connecting-IP` or `X-Forwarded-For` for rate limiting when behind a trusted reverse proxy
 - `ANALYTICS_URL` / `ANALYTICS_WEBSITE_ID`: optional Umami instance, both must be set to enable the analytics scripts
 
 ## API
@@ -67,10 +71,12 @@ curl -s -X POST http://localhost:8000/v1/tts \
   -d '{"text": "Hello from Local TTS", "voice": "en-US-AriaNeural"}'
 ```
 
+When `API_TOKEN` is configured, add `-H 'Authorization: Bearer <token>'` or `-H 'X-API-Key: <token>'` to API requests. The requirement covers `/v1/*` only. Setting `API_TOKEN` also blocks browser UI requests, because the UI calls `/v1/*` without a token; leave it unset when the web UI should stay open, or put the UI behind separate auth.
+
 ## Limitations
 
 - `edge-tts` is an unofficial client for Microsoft Edge's online TTS service. It needs outbound internet access, has no SLA, and is subject to Microsoft's terms.
-- There is no authentication or rate limiting. If you expose the app to the internet, put it behind auth and rate limits first.
+- There is no authentication or rate limiting by default. Set `API_TOKEN`, `MAX_UPLOAD_MB`, and `RATE_LIMIT_PER_MINUTE` before exposing the app to the internet, and configure limits at your reverse proxy as well.
 - Tasks and progress are tracked in memory and reset on restart. Cached audio persists in `CACHE_DIR` and is never pruned.
 - Upload size is not capped by the app; enforce a limit at your reverse proxy.
 
