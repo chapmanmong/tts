@@ -6,7 +6,6 @@ Thanks for considering a contribution. Bug reports, docs fixes, UI polish, and n
 
 - Check existing issues and pull requests to avoid duplicate work.
 - For anything larger than a small fix, open an issue first so the approach can be agreed before you write code.
-- See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community expectations.
 - If you use AI tools or agents to help write a change, review the result, make sure you can explain it, and say so in the pull request.
 
 ## Claiming an issue
