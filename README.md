@@ -71,7 +71,7 @@ curl -s -X POST http://localhost:8000/v1/tts \
   -d '{"text": "Hello from Local TTS", "voice": "en-US-AriaNeural"}'
 ```
 
-When `API_TOKEN` is configured, add `-H 'Authorization: Bearer <token>'` or `-H 'X-API-Key: <token>'` to API requests. The token requirement covers `/v1/*` only; the web UI needs no token in the default configuration.
+When `API_TOKEN` is configured, add `-H 'Authorization: Bearer <token>'` or `-H 'X-API-Key: <token>'` to API requests. The requirement covers `/v1/*` only. Setting `API_TOKEN` also blocks browser UI requests, because the UI calls `/v1/*` without a token; leave it unset when the web UI should stay open, or put the UI behind separate auth.
 
 ## Limitations
 
