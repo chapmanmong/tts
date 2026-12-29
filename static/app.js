@@ -54,7 +54,13 @@ fetch(`/v1/voices`)
   });
 
 // Drag & drop
-dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('click', () => {
+  if (!dropZone.classList.contains('disabled')) {
+    fileInput.click();
+  } else {
+    alert('You cannot drop a file when text is entered. Please clear the text input first.');
+  }
+});
 dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
 dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
 dropZone.addEventListener('drop', e => {
@@ -73,18 +79,31 @@ function handleFile(file) {
   fileInfo.classList.add('show');
   dropZone.classList.add('has-file');
   textInput.value = '';
+  textInput.disabled = true;
+  textInput.placeholder = 'Text input is disabled when a file is selected';
   checkCanGenerate();
 }
 
-removeFile.addEventListener('click', () => {
+removeFile.addEventListener('click', (e) => {
+  e.stopPropagation();
   selectedFile = null;
   fileInput.value = '';
   fileInfo.classList.remove('show');
   dropZone.classList.remove('has-file');
+  textInput.disabled = false;
+  textInput.placeholder = '';
   checkCanGenerate();
 });
 
 textInput.addEventListener('input', checkCanGenerate);
+// disable dropzone when text is entered
+textInput.addEventListener('input', () => {
+  if (textInput.value.trim().length > 0) {
+    dropZone.classList.toggle('disabled', true);
+  } else {
+    dropZone.classList.remove('disabled');
+  }
+});
 
 function checkCanGenerate() {
   const hasText = textInput.value.trim().length > 0;
