@@ -54,7 +54,13 @@ fetch(`/v1/voices`)
   });
 
 // Drag & drop
-dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('click', () => {
+  if (!dropZone.classList.contains('disabled')) {
+    fileInput.click();
+  } else {
+    alert('You cannot drop a file when text is entered. Please clear the text input first.');
+  }
+});
 dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
 dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
 dropZone.addEventListener('drop', e => {
@@ -90,6 +96,14 @@ removeFile.addEventListener('click', (e) => {
 });
 
 textInput.addEventListener('input', checkCanGenerate);
+// disable dropzone when text is entered
+textInput.addEventListener('input', () => {
+  if (textInput.value.trim().length > 0) {
+    dropZone.classList.toggle('disabled', true);
+  } else {
+    dropZone.classList.remove('disabled');
+  }
+});
 
 function checkCanGenerate() {
   const hasText = textInput.value.trim().length > 0;
