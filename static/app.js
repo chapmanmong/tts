@@ -73,14 +73,19 @@ function handleFile(file) {
   fileInfo.classList.add('show');
   dropZone.classList.add('has-file');
   textInput.value = '';
+  textInput.disabled = true;
+  textInput.placeholder = 'Text input is disabled when a file is selected';
   checkCanGenerate();
 }
 
-removeFile.addEventListener('click', () => {
+removeFile.addEventListener('click', (e) => {
+  e.stopPropagation();
   selectedFile = null;
   fileInput.value = '';
   fileInfo.classList.remove('show');
   dropZone.classList.remove('has-file');
+  textInput.disabled = false;
+  textInput.placeholder = '';
   checkCanGenerate();
 });
 
