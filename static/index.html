@@ -17,8 +17,9 @@
     <div class="drop-zone" id="dropZone">
       <div class="drop-zone-icon">📄</div>
       <div class="drop-zone-text">Drag & drop a file, or <strong>browse</strong></div>
-      <div class="drop-zone-hint">Supports PDF, DOCX, TXT</div>
-      <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.doc">
+      <div class="drop-zone-hint" id="dropZoneHint"></div>
+      <div class="file-error" id="fileError"></div>
+      <input type="file" id="fileInput">
       <div class="file-info" id="fileInfo">
         <span>📎</span>
         <span class="name" id="fileName"></span>

@@ -1,4 +1,4 @@
-import asyncio, subprocess, tempfile, hashlib, os, html, json, secrets, time
+import asyncio, subprocess, tempfile, hashlib, os, html, json, secrets, shutil, time
 from pathlib import Path
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import Response, FileResponse, HTMLResponse
@@ -105,6 +105,18 @@ def require_api_token(request: Request) -> None:
         )
 
 
+def has_antiword() -> bool:
+    return shutil.which("antiword") is not None
+
+
+def supported_upload_extensions() -> list[str]:
+    """Extensions the running backend can parse (.doc requires antiword)."""
+    extensions = ["pdf", "docx", "txt"]
+    if has_antiword():
+        extensions.append("doc")
+    return extensions
+
+
 async def _read_body_limited(request: Request) -> bytes:
     limit = MAX_UPLOAD_MB * 1024 * 1024
     content_length = request.headers.get("content-length")
@@ -143,6 +155,12 @@ async def list_voices(_: None = Depends(require_api_token)):
         for v in all_voices
     ]
     return {"voices": voices}
+
+
+@app.get("/v1/formats")
+async def list_formats():
+    """Return document extensions the running backend can parse."""
+    return {"extensions": supported_upload_extensions()}
 
 
 @app.post("/v1/tts")
@@ -202,6 +220,8 @@ async def text_to_speech(request: Request, voice: str = "en-US-AriaNeural", _: N
             text = raw.decode("utf-8")
 
         elif ext == "doc":
+            if not has_antiword():
+                raise HTTPException(400, "Failed to parse .doc: antiword is not installed")
             with tempfile.NamedTemporaryFile(suffix=".doc", delete=False) as tmp:
                 tmp.write(raw)
                 tmp_path = Path(tmp.name)
@@ -216,9 +236,10 @@ async def text_to_speech(request: Request, voice: str = "en-US-AriaNeural", _: N
                 text = stdout.decode()
 
         else:
+            supported = ", ".join(e.upper() for e in supported_upload_extensions())
             raise HTTPException(
                 status_code=400,
-                detail="Unsupported file type. Only PDF, DOCX and TXT are supported.",
+                detail=f"Unsupported file type. Supported formats: {supported}.",
             )
         
         print("parsing complete, text length:", len(text))
