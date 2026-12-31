@@ -37,6 +37,8 @@ h1 span { background: #238636; font-size: 0.65rem; padding: 0.15rem 0.5rem;
 .drop-zone-text { color: #8b949e; font-size: 0.9rem; }
 .drop-zone-text strong { color: #58a6ff; }
 .drop-zone-hint { color: #484f58; font-size: 0.8rem; margin-top: 0.25rem; }
+.file-error { display: none; color: #f85149; font-size: 0.8rem; margin-top: 0.35rem; }
+.file-error.show { display: block; }
 .drop-zone.disabled { opacity: 0.5; cursor: not-allowed; }
 .file-info {
   display: none; align-items: center; gap: 0.5rem;

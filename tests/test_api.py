@@ -142,6 +142,7 @@ def test_pdf_upload_extracts_text(client, app_module, monkeypatch):
 def test_doc_upload_uses_antiword(client, app_module, monkeypatch):
     calls = []
     _fake_process_capture(monkeypatch, app_module, calls)
+    monkeypatch.setattr(app_module, "has_antiword", lambda: True)
     invoked = []
 
     class FakeProc:
@@ -166,6 +167,8 @@ def test_doc_upload_uses_antiword(client, app_module, monkeypatch):
 
 
 def test_doc_upload_reports_antiword_failure(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "has_antiword", lambda: True)
+
     class FakeProc:
         returncode = 1
 
@@ -192,6 +195,29 @@ def test_unsupported_file_type_returns_400(client):
     )
     assert response.status_code == 400
     assert "Unsupported file type" in response.json()["detail"]
+
+
+def test_formats_endpoint_reflects_antiword_availability(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "has_antiword", lambda: True)
+    response = client.get("/v1/formats")
+    assert response.status_code == 200
+    assert response.json() == {"extensions": ["pdf", "docx", "txt", "doc"]}
+
+    monkeypatch.setattr(app_module, "has_antiword", lambda: False)
+    response = client.get("/v1/formats")
+    assert response.status_code == 200
+    assert response.json() == {"extensions": ["pdf", "docx", "txt"]}
+
+
+def test_doc_upload_without_antiword_returns_helpful_400(client, app_module, monkeypatch):
+    app_module.tasks.clear()
+    monkeypatch.setattr(app_module, "has_antiword", lambda: False)
+    response = client.post(
+        "/v1/tts",
+        files={"file": ("old.doc", b"binary", "application/msword")},
+    )
+    assert response.status_code == 400
+    assert "antiword" in response.json()["detail"]
 
 
 def test_unknown_task_returns_404(client):

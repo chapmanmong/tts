@@ -15,9 +15,34 @@ const resultIcon = document.getElementById('resultIcon');
 const resultText = document.getElementById('resultText');
 const downloadBtn = document.getElementById('downloadBtn');
 const newBtn = document.getElementById('newBtn');
+const dropZoneHint = document.getElementById('dropZoneHint');
+const fileError = document.getElementById('fileError');
 
 let selectedFile = null;
 let pollingId = null;
+
+// Supported upload formats come from the backend so the UI matches what the
+// running server can parse (DOC requires antiword).
+let supportedExtensions = ['pdf', 'docx', 'txt'];
+
+function formatLabels() {
+  return supportedExtensions.map(ext => ext.toUpperCase()).join(', ');
+}
+
+function applySupportedExtensions(extensions) {
+  if (Array.isArray(extensions) && extensions.length) {
+    supportedExtensions = extensions.map(ext => String(ext).toLowerCase().replace(/^\./, ''));
+  }
+  fileInput.accept = supportedExtensions.map(ext => '.' + ext).join(',');
+  dropZoneHint.textContent = 'Supports ' + formatLabels();
+}
+
+applySupportedExtensions();
+
+fetch('/v1/formats')
+  .then(r => r.ok ? r.json() : Promise.reject(new Error('Failed to load formats')))
+  .then(data => applySupportedExtensions(data.extensions))
+  .catch(e => console.log('Failed to load supported formats:', e));
 
 // Load voices
 fetch(`/v1/voices`)
@@ -73,6 +98,13 @@ fileInput.addEventListener('change', () => {
 });
 
 function handleFile(file) {
+  const ext = getFileExtension(file.name);
+  if (!supportedExtensions.includes(ext)) {
+    fileInput.value = '';
+    showFileError('Unsupported file type. Supported formats: ' + formatLabels() + '.');
+    return;
+  }
+  clearFileError();
   selectedFile = file;
   fileName.textContent = file.name;
   fileSize.textContent = formatSize(file.size);
@@ -84,10 +116,26 @@ function handleFile(file) {
   checkCanGenerate();
 }
 
+function getFileExtension(name) {
+  const dot = name.lastIndexOf('.');
+  return dot === -1 ? '' : name.slice(dot + 1).toLowerCase();
+}
+
+function showFileError(msg) {
+  fileError.textContent = msg;
+  fileError.classList.add('show');
+}
+
+function clearFileError() {
+  fileError.textContent = '';
+  fileError.classList.remove('show');
+}
+
 removeFile.addEventListener('click', (e) => {
   e.stopPropagation();
   selectedFile = null;
   fileInput.value = '';
+  clearFileError();
   fileInfo.classList.remove('show');
   dropZone.classList.remove('has-file');
   textInput.disabled = false;
@@ -100,6 +148,7 @@ textInput.addEventListener('input', checkCanGenerate);
 textInput.addEventListener('input', () => {
   if (textInput.value.trim().length > 0) {
     dropZone.classList.toggle('disabled', true);
+    clearFileError();
   } else {
     dropZone.classList.remove('disabled');
   }
